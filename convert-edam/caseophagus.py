@@ -48,6 +48,11 @@ with open("edam_full.ttl", "w") as output_turtle_file:
 
 # dataframe from 
 df = to_dataframe(g)
+
+# select only owl:Class objects
+# rdf:type{URIRef}
+df = df[ df['rdf:type{URIRef}'] == 'owl:Class' ]
+
 df.to_csv( output_path+'full.csv', index = True, index_label = "@id")
 df.to_csv( output_path+'full.tsv', sep="\t", index = True, index_label = "@id")
 
