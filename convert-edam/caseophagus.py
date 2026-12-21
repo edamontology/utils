@@ -51,11 +51,13 @@ df = to_dataframe(g)
 df.to_csv( output_path+'full.csv', index = True, index_label = "@id")
 df.to_csv( output_path+'full.tsv', sep="\t", index = True, index_label = "@id")
 
+# rename columns to remove unnecessary string '{Literal}'
+df.columns = df.columns.str.replace("{Literal}", "", regex=False)
+
 # 2. Select relevant columns
-# select the relvant columns:  definition, label and parents
-selected_columns = 'oboInOwl:hasDefinition{Literal} rdfs:label{Literal}'.split()
+#  definition, label and parents
+selected_columns = 'oboInOwl:hasDefinition rdfs:label'.split()
 selected_columns += [ 'rdfs:subClassOf{URIRef}['+str(k)+']' for k in range(n_parents)]
-# selected_columns += ' '.join( 'rdfs:subClassOf{URIRef}[{'+str(k)+'}]' for k in range(5))
 
 print("# Selected columns:\n  ", selected_columns)
 dg = df[selected_columns].copy()
@@ -70,7 +72,7 @@ dg['parents'] = dg['rdfs:subClassOf{URIRef}[0]']
 for i in range(1,n_parents):
     dg['parents'] = dg['parents'].str.cat(dg['rdfs:subClassOf{URIRef}['+str(i)+']'], sep='|')
 dg['parents'] = dg['parents'].str.rstrip("|")
-dh=dg[['oboInOwl:hasDefinition{Literal}', 'rdfs:label{Literal}', 'parents']]
+dh=dg[['oboInOwl:hasDefinition', 'rdfs:label', 'parents']]
 # write output
 dh.to_csv( output_path+'merged_parents.csv', index = True, index_label = "@id")
 dh.to_csv( output_path+'merged_parents.tsv', sep="\t", index = True, index_label = "@id")
